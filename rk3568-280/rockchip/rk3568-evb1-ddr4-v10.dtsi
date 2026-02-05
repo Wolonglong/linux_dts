@@ -1,0 +1,829 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * Copyright (c) 2020 Rockchip Electronics Co., Ltd.
+ *
+ */
+
+/dts-v1/;
+
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/pinctrl/rockchip.h>
+#include "rk3568.dtsi"
+#include "rk3568-evb.dtsi"
+
+/ {
+	model = "Rockchip RK3568 EVB1 DDR4 V10 Board";
+	compatible = "rockchip,rk3568-evb1-ddr4-v10", "rockchip,rk3568";
+
+	vcc2v5_sys: vcc2v5-ddr {
+		compatible = "regulator-fixed";
+		regulator-name = "vcc2v5-sys";
+		regulator-always-on;
+		regulator-boot-on;
+		regulator-min-microvolt = <2500000>;
+		regulator-max-microvolt = <2500000>;
+		vin-supply = <&vcc3v3_sys>;
+	};
+
+	vcc3v3_vga: vcc3v3-vga {
+		compatible = "regulator-fixed";
+		regulator-name = "vcc3v3_vga";
+		regulator-always-on;
+		regulator-boot-on;
+		gpio = <&gpio0 RK_PD5 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		vin-supply = <&vcc3v3_sys>;
+	};
+
+	pcie30_avdd0v9: pcie30-avdd0v9 {
+		compatible = "regulator-fixed";
+		regulator-name = "pcie30_avdd0v9";
+		regulator-always-on;
+		regulator-boot-on;
+		regulator-min-microvolt = <900000>;
+		regulator-max-microvolt = <900000>;
+		vin-supply = <&vcc3v3_sys>;
+	};
+
+	pcie30_avdd1v8: pcie30-avdd1v8 {
+		compatible = "regulator-fixed";
+		regulator-name = "pcie30_avdd1v8";
+		pinctrl-names = "default";
+	        pinctrl-0 = <&pcie_pwr>;
+		regulator-always-on;
+		regulator-boot-on;
+		regulator-min-microvolt = <1800000>;
+		regulator-max-microvolt = <1800000>;
+		//gpio = <&gpio3 RK_PA7 0 &gpio1 RK_PD0 1>;
+		gpio = <&gpio3 RK_PA7 0>;
+		vin-supply = <&vcc3v3_sys>;
+	};
+/*
+	vcc3v3_pcie: gpio-regulator {
+		compatible = "regulator-fixed";
+		pinctrl-names = "default";
+	        pinctrl-0 = <&pcie_pwr>;
+		regulator-name = "vcc3v3_pcie";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		enable-active-low;
+		//gpio = <&gpio0 RK_PD4 GPIO_ACTIVE_HIGH>;
+		gpio = <&gpio0 RK_PD4 GPIO_ACTIVE_LOW>;
+		startup-delay-us = <5000>;
+		vin-supply = <&dc_12v>;
+	};
+*/
+
+	 vcc3v3_pcie: gpio-regulator {
+  		compatible = "regulator-gpio";
+		regulator-name = "pcie30_3v3";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		gpios = <&gpio0 RK_PD4 0>;
+		gpios-states = <0x1>;
+		startup-delay-us = <5000>;
+		states = <100000 0x0 3300000 0x1>;
+	 };
+	
+
+	vcc3v3_bu: vcc3v3-bu {
+		compatible = "regulator-fixed";
+		regulator-name = "vcc3v3_bu";
+		regulator-always-on;
+		regulator-boot-on;
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		vin-supply = <&vcc5v0_sys>;
+	};
+/*
+	vcc_camera: vcc-camera-regulator {
+		compatible = "regulator-fixed";
+		gpio = <&gpio0 RK_PC1 GPIO_ACTIVE_HIGH>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&camera_pwr>;
+		regulator-name = "vcc_camera";
+		enable-active-high;
+		regulator-always-on;
+		regulator-boot-on;
+	};
+*/	
+	 clk8m: clk8m {
+                compatible = "fixed-clock";
+                #clock-cells = <0>;
+                clock-output-names = "clk8m";
+                clock-frequency = <8000000>;
+  		status = "okay";
+        };
+
+        leds: leds {
+                status = "okay";
+                compatible = "gpio-leds";
+
+	  	LTE_4G: lte_4g {
+                        label = "lte4g";
+                        linux,default-trigger = "ir-power-click";
+                        default-state = "off";
+                        gpios = <&pca9555 3 1>;
+	  	};
+
+                LTE_WIFI: lte_wifi {
+                        label = "ltewifi";
+                        linux,default-trigger = "ir-power-click";
+                        default-state = "off";
+                        gpios = <&pca9555 4 1>;
+  		};
+
+                LTE_GPS: lte_gps {
+                        label = "ltegps";
+                        linux,default-trigger = "ir-power-click";
+                        default-state = "off";
+                        gpios = <&pca9555 5 1>;
+                };
+                LED_RESERVED1: lte_reserved1 {
+                        label = "ltereserved1";
+                        linux,default-trigger = "ir-user-click";
+                        default-state = "off";
+                        gpios = <&pca9555 6 1>;
+                };
+                LED_RESERVED2: lte_reserved2 {
+                        label = "ltereserved2";
+                        linux,default-trigger = "ir-user-click";
+                        default-state = "off";
+                        gpios = <&pca9555 7 1>;
+                };
+	};
+
+};
+
+&combphy0_us {
+	status = "okay";
+};
+
+&combphy1_usq {
+	status = "okay";
+};
+
+&combphy2_psq {
+	status = "okay";
+};
+
+&csi2_dphy_hw {
+	status = "okay";
+};
+
+&csi2_dphy0 {
+	status = "disabled";
+
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+		port@0 {
+			reg = <0>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			mipi_in_ucam0: endpoint@1 {
+				reg = <1>;
+			//	remote-endpoint = <&ucam_out0>;
+				data-lanes = <1 2 3 4>;
+			};
+			mipi_in_ucam1: endpoint@2 {
+				reg = <2>;
+			//	remote-endpoint = <&gc8034_out>;
+				data-lanes = <1 2 3 4>;
+			};
+			mipi_in_ucam2: endpoint@3 {
+				reg = <3>;
+			//	remote-endpoint = <&ov5695_out>;
+				data-lanes = <1 2>;
+			};
+		};
+		port@1 {
+			reg = <1>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			csidphy_out: endpoint@0 {
+				reg = <0>;
+				remote-endpoint = <&isp0_in>;
+			};
+		};
+	};
+};
+
+/*
+ * video_phy0 needs to be enabled
+ * when dsi0 is enabled
+ */
+/*daihao*/
+&dsi0 {
+	status = "disabled";
+};
+
+&dsi0_in_vp0 {
+	status = "disabled";
+};
+
+/*daihao*/
+&dsi0_in_vp1 {
+	status = "disabled";
+};
+
+&dsi0_panel {
+	power-supply = <&vcc3v3_lcd0_n>;
+};
+
+/*
+ * video_phy1 needs to be enabled
+ * when dsi1 is enabled
+ */
+&dsi1 {
+	status = "disabled";
+};
+
+&dsi1_in_vp0 {
+	status = "disabled";
+};
+
+&dsi1_in_vp1 {
+	status = "disabled";
+};
+
+&dsi1_panel {
+	power-supply = <&vcc3v3_lcd1_n>;
+};
+
+&edp {
+	hpd-gpios = <&gpio0 RK_PC2 GPIO_ACTIVE_HIGH>;
+	status = "disabled";
+};
+
+&edp_phy {
+	status = "disabled";
+};
+
+&edp_in_vp0 {
+	status = "disabled";
+};
+
+&edp_in_vp1 {
+	status = "disabled";
+};
+
+&gmac0 {
+	phy-mode = "rgmii";
+	clock_in_out = "output";
+
+	//snps,reset-gpio = <&gpio2 RK_PD3 GPIO_ACTIVE_LOW>;
+	snps,reset-gpio = <&gpio3 RK_PB5 GPIO_ACTIVE_LOW>;
+	snps,reset-active-low;
+	/* Reset time is 20ms, 100ms for rtl8211f */
+	snps,reset-delays-us = <0 20000 100000>;
+
+	assigned-clocks = <&cru SCLK_GMAC0_RX_TX>, <&cru SCLK_GMAC0>;
+	assigned-clock-parents = <&cru SCLK_GMAC0_RGMII_SPEED>, <&cru CLK_MAC0_2TOP>;
+	assigned-clock-rates = <0>, <125000000>;
+
+	pinctrl-names = "default";
+	pinctrl-0 = <&gmac0_miim
+		     &gmac0_tx_bus2
+		     &gmac0_rx_bus2
+		     &gmac0_rgmii_clk
+		     &gmac0_rgmii_bus
+		     &gmac0_reset>;
+
+	tx_delay = <0x3c>;
+	rx_delay = <0x2f>;
+
+	phy-handle = <&rgmii_phy0>;
+	status = "okay";
+};
+
+&gmac1 {
+	phy-mode = "rgmii";
+	clock_in_out = "output";
+
+	//snps,reset-gpio = <&gpio2 RK_PD1 GPIO_ACTIVE_LOW>;
+	snps,reset-gpio = <&gpio3 RK_PB6 GPIO_ACTIVE_LOW>;
+	snps,reset-active-low;
+	/* Reset time is 20ms, 100ms for rtl8211f */
+	snps,reset-delays-us = <0 20000 100000>;
+
+	assigned-clocks = <&cru SCLK_GMAC1_RX_TX>, <&cru SCLK_GMAC1>;
+	assigned-clock-parents = <&cru SCLK_GMAC1_RGMII_SPEED>, <&cru CLK_MAC1_2TOP>;
+	assigned-clock-rates = <0>, <125000000>;
+
+	pinctrl-names = "default";
+	pinctrl-0 = <&gmac1m1_miim
+		     &gmac1m1_tx_bus2
+		     &gmac1m1_rx_bus2
+		     &gmac1m1_rgmii_clk
+		     &gmac1m1_rgmii_bus
+		     &gmac1_reset>;
+
+	//tx_delay = <0x00>;
+        //rx_delay = <0x00>;
+	tx_delay = <0x3c>;
+	rx_delay = <0x2f>;
+	//tx_delay = <0x4f>;
+	//rx_delay = <0x26>;
+
+	phy-handle = <&rgmii_phy1>;
+	status = "okay";
+};
+
+/*
+ * power-supply should switche to vcc3v3_lcd1_n
+ * when mipi panel is connected to dsi1.
+ */
+&gt1x {
+	power-supply = <&vcc3v3_lcd0_n>;
+};
+
+&i2c1 {
+	status = "disabled";
+};
+
+&i2c0 {
+	status = "okay";
+	pca9555: gpio@26 {
+                 compatible = "nxp,xl9555";
+                 status = "okay";
+		 pinctrl-names = "default";
+		 pinctrl-0 = <&pca9555_pins>;
+                 reg = <0x26>;
+                 gpio-controller;
+                 #gpio-cells = <2>;
+                 gpio-group-num = <500>;
+		 interrupt-parent = <&gpio0>;
+                 interrupts = <11 IRQ_TYPE_EDGE_FALLING>;
+		 interrupt-controller;
+		 #interrupt-cells = <2>;
+        };
+/*
+	pc9202: pc9202@3c {
+		compatible = "pc92,pc9202";
+                reg = <0x3c>;
+                status = "okay";
+	};
+*/
+	sw2001X@3c { //PC9201
+                compatible = "sw2001";
+                reg = <0x3c>;
+                status = "okay";
+        };
+};
+
+&i2c4 {
+	status = "okay";
+	gc8034: gc8034@37 {
+		compatible = "galaxycore,gc8034";
+		status = "disabled";
+		reg = <0x37>;
+		clocks = <&cru CLK_CIF_OUT>;
+		clock-names = "xvclk";
+		pinctrl-names = "default";
+		pinctrl-0 = <&cif_clk>;
+		power-domains = <&power RK3568_PD_VI>;
+//		reset-gpios = <&gpio3 RK_PB6 GPIO_ACTIVE_LOW>;
+		pwdn-gpios = <&gpio4 RK_PB4 GPIO_ACTIVE_LOW>;
+		rockchip,grf = <&grf>;
+		rockchip,camera-module-index = <0>;
+		rockchip,camera-module-facing = "back";
+		rockchip,camera-module-name = "RK-CMK-8M-2-v1";
+		rockchip,camera-module-lens-name = "CK8401";
+		port {
+			gc8034_out: endpoint {
+				remote-endpoint = <&mipi_in_ucam1>;
+				data-lanes = <1 2 3 4>;
+			};
+		};
+	};
+	os04a10: os04a10@36 {
+		compatible = "ovti,os04a10";
+		status = "disabled";
+		reg = <0x36>;
+		clocks = <&cru CLK_CIF_OUT>;
+		clock-names = "xvclk";
+		power-domains = <&power RK3568_PD_VI>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&cif_clk>;
+//		reset-gpios = <&gpio3 RK_PB6 GPIO_ACTIVE_LOW>;
+		pwdn-gpios = <&gpio4 RK_PB4 GPIO_ACTIVE_HIGH>;
+		rockchip,camera-module-index = <0>;
+		rockchip,camera-module-facing = "back";
+		rockchip,camera-module-name = "CMK-OT1607-FV1";
+		rockchip,camera-module-lens-name = "M12-40IRC-4MP-F16";
+		port {
+			ucam_out0: endpoint {
+				remote-endpoint = <&mipi_in_ucam0>;
+				data-lanes = <1 2 3 4>;
+			};
+		};
+	};
+	ov5695: ov5695@36 {
+		status = "disabled";
+		compatible = "ovti,ov5695";
+		reg = <0x36>;
+		clocks = <&cru CLK_CIF_OUT>;
+		clock-names = "xvclk";
+		power-domains = <&power RK3568_PD_VI>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&cif_clk>;
+//		reset-gpios = <&gpio3 RK_PB6 GPIO_ACTIVE_HIGH>;
+		pwdn-gpios = <&gpio4 RK_PB4 GPIO_ACTIVE_HIGH>;
+		rockchip,camera-module-index = <0>;
+		rockchip,camera-module-facing = "back";
+		rockchip,camera-module-name = "TongJu";
+		rockchip,camera-module-lens-name = "CHT842-MD";
+		port {
+			ov5695_out: endpoint {
+				remote-endpoint = <&mipi_in_ucam2>;
+				data-lanes = <1 2>;
+			};
+		};
+	};
+};
+
+&i2c5 {
+	status = "okay";
+	clock-frequency = <50000>;
+	
+	rtc@51 {
+  		status = "okay";
+  		compatible = "nxp,pcf85063";
+		//interrupt-parent = <&gpio0>;
+		//interrupts = <27 IRQ_TYPE_EDGE_FALLING>;
+  		reg = <0x51>;
+ 	};
+
+	ina219_1@40 {
+		compatible = "ti,ina219";
+		reg = <0x40>;
+		status = "okay";
+		shunt-resistor = <10000>;
+	};
+	ina219_2@41 {
+		compatible = "ti,ina219";
+		reg = <0x41>;
+		status = "okay";
+		shunt-resistor = <10000>;
+	};
+	ina219_3@44 {
+		compatible = "ti,ina219";
+		reg = <0x44>;
+		status = "okay";
+		shunt-resistor = <10000>;
+	};
+	ina219_4@45 {
+		compatible = "ti,ina219";
+		reg = <0x45>;
+		status = "okay";
+		shunt-resistor = <10000>;
+	};
+	
+	at24c04@56 {
+		compatible = "atmel,24c04";
+		reg = <0x56>;
+		pagesize = <4>;
+		//read-only;
+		status = "okay";
+	};
+ 	
+};
+
+&can1 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&can1m0_pins>;
+	status = "okay";
+};
+
+#if 1
+&spi0 {
+	status = "okay";
+ 	can2@0 {
+  		compatible = "microchip,mcp2515";
+		pinctrl-names = "default";
+		pinctrl-0 = <&can2_pins>;
+		reg = <0>;
+		clocks = <&clk8m>;
+		spi-max-frequency = <500000>;
+		interrupt-parent = <&gpio0>;
+		interrupts = <0 IRQ_TYPE_EDGE_FALLING>;
+		vdd-supply = <&vcc3v3_sys>;
+		xceiver-supply = <&vcc3v3_sys>;
+		reset-gpios = <&pca9555 13 0>;
+		status = "okay";
+	};
+};
+
+&spi1 {
+	status = "okay";
+ 	can3@0 {
+  		compatible = "microchip,mcp2515";
+		pinctrl-names = "default";
+		pinctrl-0 = <&can3_pins>;
+		reg = <0>;
+		clocks = <&clk8m>;
+		spi-max-frequency = <500000>;
+		interrupt-parent = <&gpio3>;
+		interrupts = <0 IRQ_TYPE_EDGE_FALLING>;
+		vdd-supply = <&vcc3v3_sys>;
+		xceiver-supply = <&vcc3v3_sys>;
+		reset-gpios = <&pca9555 11 0>;
+		status = "okay";
+	};
+};
+
+&spi3 {
+	status = "okay";
+ 	can4@0 {
+  		compatible = "microchip,mcp2515";
+		pinctrl-names = "default";
+		pinctrl-0 = <&can4_pins>;
+		reg = <0>;
+		clocks = <&clk8m>;
+		spi-max-frequency = <500000>;
+		interrupt-parent = <&gpio2>;
+		interrupts = <31 IRQ_TYPE_EDGE_FALLING>;
+		vdd-supply = <&vcc3v3_sys>;
+		xceiver-supply = <&vcc3v3_sys>;
+		reset-gpios = <&pca9555 9 0>;
+		status = "okay";
+	};
+};
+#else
+&spi0 {
+	status = "okay";
+ 	can2@0 {
+  		compatible = "microchip,mcp2515";
+		//pinctrl-names = "default";
+		///pinctrl-0 = <&can2_pins>;
+		reg = <0>;
+		clocks = <&clk8m>;
+		spi-max-frequency = <500000>;
+		//interrupt-parent = <&gpio0>;
+		//interrupts = <11 IRQ_TYPE_EDGE_FALLING>;
+		interrupt-parent = <&pca9555>;
+		interrupts = <14 IRQ_TYPE_EDGE_FALLING>;
+		vdd-supply = <&vcc3v3_sys>;
+		xceiver-supply = <&vcc3v3_sys>;
+		reset-gpios = <&pca9555 13 0>;
+		status = "okay";
+	};
+};
+
+&spi1 {
+	status = "okay";
+ 	can3@0 {
+  		compatible = "microchip,mcp2515";
+		//pinctrl-names = "default";
+		//pinctrl-0 = <&can3_pins>;
+		reg = <0>;
+		clocks = <&clk8m>;
+		spi-max-frequency = <500000>;
+		interrupt-parent = <&pca9555>;
+		interrupts = <12 IRQ_TYPE_EDGE_FALLING>;
+		//interrupt-parent = <&gpio0>;
+		//interrupts = <11 IRQ_TYPE_EDGE_FALLING>;
+		vdd-supply = <&vcc3v3_sys>;
+		xceiver-supply = <&vcc3v3_sys>;
+		reset-gpios = <&pca9555 11 0>;
+		status = "okay";
+	};
+};
+
+&spi3 {
+	status = "okay";
+ 	can4@0 {
+  		compatible = "microchip,mcp2515";
+		//pinctrl-names = "default";
+		//pinctrl-0 = <&can4_pins>;
+		reg = <0>;
+		clocks = <&clk8m>;
+		spi-max-frequency = <500000>;
+		interrupt-parent = <&pca9555>;
+		interrupts = <10 IRQ_TYPE_EDGE_FALLING>;
+		//interrupt-parent = <&gpio0>;
+		//interrupts = <11 IRQ_TYPE_EDGE_FALLING>;
+		vdd-supply = <&vcc3v3_sys>;
+		xceiver-supply = <&vcc3v3_sys>;
+		reset-gpios = <&pca9555 9 0>;
+		status = "okay";
+	};
+};
+#endif
+
+&uart3 {
+	pinctrl-names = "default";
+   	pinctrl-0 = <&uart3m1_xfer>;
+	status = "okay";
+};
+
+&mdio0 {
+	rgmii_phy0: phy@1 {
+		compatible = "ethernet-phy-ieee802.3-c22";
+		reg = <0x1>;
+	};
+};
+
+&mdio1 {
+	rgmii_phy1: phy@1 {
+		compatible = "ethernet-phy-ieee802.3-c22";
+		reg = <0x1>;
+	};
+};
+
+&video_phy0 {
+	status = "okay";
+};
+
+&video_phy1 {
+	status = "disabled";
+};
+
+&pcie30phy {
+	status = "okay";
+};
+
+&pcie3x2 {
+	reset-gpios = <&gpio2 RK_PD6 GPIO_ACTIVE_HIGH>;
+	vpcie3v3-supply = <&vcc3v3_pcie>;
+	status = "okay";
+};
+
+&pinctrl {
+	can2 {
+		can2_pins: can2_pins {
+                        rockchip,pins = <0 RK_PA0 0 &pcfg_pull_none>;
+            };
+	};
+	
+	can3 {
+		can3_pins: can3_pins {
+                        rockchip,pins = <3 RK_PA0 0 &pcfg_pull_none>;
+            };
+	};
+	can4 {
+		can4_pins: can4_pins {
+                        rockchip,pins = <2 RK_PD7 0 &pcfg_pull_none>;
+            };
+	};
+	
+	
+	PCIE_PWR {
+		pcie_pwr: pcie_pwr {
+        //                rockchip,pins = <0 RK_PD4 RK_FUNC_GPIO &pcfg_pull_up>;
+                        rockchip,pins = <1 RK_PD0 RK_FUNC_GPIO &pcfg_pull_up>;
+            };
+	};
+	
+	pca9555 {
+		pca9555_pins: pca9555_pins {
+                        rockchip,pins = <0 11 0 &pcfg_pull_none>;
+            };
+	};
+	gmac0 {
+                gmac0_reset: gmac0_reset{
+                        rockchip,pins = <3 RK_PB5 RK_FUNC_GPIO &pcfg_pull_none>;
+                };
+        };
+
+        gmac1 {
+                gmac1_reset: gmac1_reset{
+                        rockchip,pins = <3 RK_PB6 RK_FUNC_GPIO &pcfg_pull_none>;
+                };
+        };
+
+	cam {
+		camera_pwr: camera-pwr {
+			rockchip,pins =
+				/* camera power en */
+				<0 RK_PC1 RK_FUNC_GPIO &pcfg_pull_none>;
+		};
+	};
+	headphone {
+		hp_det: hp-det {
+			rockchip,pins = <3 RK_PC2 RK_FUNC_GPIO &pcfg_pull_down>;
+		};
+	};
+
+	wireless-wlan {
+		wifi_host_wake_irq: wifi-host-wake-irq {
+			rockchip,pins = <3 RK_PD4 RK_FUNC_GPIO &pcfg_pull_down>;
+		};
+	};
+
+	wireless-bluetooth {
+		uart8_gpios: uart8-gpios {
+			rockchip,pins = <2 RK_PB1 RK_FUNC_GPIO &pcfg_pull_none>;
+		};
+	};
+};
+
+&rk809_sound {
+	hp-det-gpio = <&gpio3 RK_PC2 GPIO_ACTIVE_LOW>;
+};
+
+&rkisp {
+	status = "okay";
+};
+
+&rkisp_mmu {
+	status = "okay";
+};
+
+&rkisp_vir0 {
+	status = "okay";
+
+	port {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		isp0_in: endpoint@0 {
+			reg = <0>;
+			remote-endpoint = <&csidphy_out>;
+		};
+	};
+};
+
+&route_dsi0 {
+	status = "okay";
+	connect = <&vp1_out_dsi0>;
+};
+
+&route_edp {
+	status = "disabled";
+	connect = <&vp0_out_edp>;
+};
+
+&sata2 {
+	status = "okay";
+};
+
+&sdmmc2 {
+	max-frequency = <150000000>;
+	no-sd;
+	no-mmc;
+	bus-width = <4>;
+	disable-wp;
+	cap-sd-highspeed;
+	cap-sdio-irq;
+	keep-power-in-suspend;
+//	mmc-pwrseq = <&sdio_pwrseq>;
+	non-removable;
+	pinctrl-names = "default";
+	pinctrl-0 = <&sdmmc2m0_bus4 &sdmmc2m0_cmd &sdmmc2m0_clk>;
+	sd-uhs-sdr104;
+	status = "okay";
+};
+
+&spdif_8ch {
+	status = "okay";
+	pinctrl-names = "default";
+	pinctrl-0 = <&spdifm1_tx>;
+}; 
+
+&uart8 {
+	status = "okay";
+	pinctrl-names = "default";
+	pinctrl-0 = <&uart8m0_xfer &uart8m0_ctsn>;
+};
+
+#if 0
+&vcc3v3_lcd0_n {
+	gpio = <&gpio0 RK_PC7 GPIO_ACTIVE_HIGH>;
+	enable-active-high;
+};
+
+&vcc3v3_lcd1_n {
+	gpio = <&gpio0 RK_PC5 GPIO_ACTIVE_HIGH>;
+	enable-active-high;
+};
+#endif
+
+&wireless_wlan {
+	pinctrl-names = "default";
+	pinctrl-0 = <&wifi_host_wake_irq>;
+	pinctrl-1 = <&wifi_enable_h>;
+	WIFI,host_wake_irq = <&gpio3 RK_PD4 GPIO_ACTIVE_HIGH>;
+        wifi_chip_type = "rtl8821cs";
+        WIFI,poweren_gpio = <&gpio3 RK_PD5 GPIO_ACTIVE_HIGH>;
+        WIFI,vbat_gpio = <&gpio2 RK_PC1 GPIO_ACTIVE_HIGH>;
+	status = "okay";
+};
+
+&wireless_bluetooth {
+	compatible = "bluetooth-platdata";
+	clocks = <&rk809 1>;
+	clock-names = "ext_clock";
+	//wifi-bt-power-toggle;
+	uart_rts_gpios = <&gpio2 RK_PB1 GPIO_ACTIVE_LOW>;
+	pinctrl-names = "default", "rts_gpio";
+	pinctrl-0 = <&uart8m0_rtsn>;
+	pinctrl-1 = <&uart8_gpios>;
+	BT,reset_gpio    = <&gpio3 RK_PA0 GPIO_ACTIVE_HIGH>;
+	BT,wake_gpio     = <&gpio3 RK_PA2 GPIO_ACTIVE_HIGH>;
+	BT,wake_host_irq = <&gpio3 RK_PA1 GPIO_ACTIVE_HIGH>;
+	status = "disabled";
+};
